@@ -5,32 +5,21 @@ describe("ShoppingCart", () => {
   test("flujo completo del carrito", async () => {
     render(<ShoppingCart />);
 
-    // El carrito inicia vacío
+    // Estado inicial
     expect(screen.getByText("El carrito está vacío")).toBeInTheDocument();
     expect(screen.getByText("Total: $0")).toBeInTheDocument();
 
-    // Agregar un producto (Manzana $2)
+    // Agregar productos
     const addButtons = screen.getAllByRole("button", { name: /Agregar al carrito/i });
-    fireEvent.click(addButtons[0]);
 
-    await waitFor(() => {
-      expect(screen.getByText("Total: $2")).toBeInTheDocument();
-    });
+    fireEvent.click(addButtons[0]); // Manzana ($2)
+    await waitFor(() => expect(screen.getByText("Total: $2")).toBeInTheDocument());
 
-    // Agregar otro producto (Banana $1)
-    fireEvent.click(addButtons[1]);
+    fireEvent.click(addButtons[1]); // Banana ($1)
+    await waitFor(() => expect(screen.getByText("Total: $3")).toBeInTheDocument());
 
-    await waitFor(() => {
-      expect(screen.getByText("Total: $3")).toBeInTheDocument();
-    });
-
-    // Eliminar la manzana
-    const eliminarBtns = screen.getAllByRole("button", { name: /Eliminar/i });
-    fireEvent.click(eliminarBtns[0]);
-
-
-    await waitFor(() => {
-      expect(screen.getByText("Total: $1")).toBeInTheDocument();
-    });
+    // Eliminar primer producto (Manzana)
+    fireEvent.click(screen.getAllByRole("button", { name: /Eliminar/i })[0]);
+    await waitFor(() => expect(screen.getByText("Total: $1")).toBeInTheDocument());
   });
 });

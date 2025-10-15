@@ -1,38 +1,51 @@
-//src\components\MultiplicationTable.test.tsx
 import { render, screen, fireEvent } from "@testing-library/react";
+import "@testing-library/jest-dom";
 import MultiplicationTable from "./MultiplicationTable";
 
 describe("MultiplicationTable", () => {
-  test("muestra la tabla de multiplicar cuando se genera", () => {
-    // 1. Renderizar el componente
+  test("genera correctamente la tabla del número ingresado", () => {
     render(<MultiplicationTable />);
-
-    // 2. Obtener el input y el botón
     const input = screen.getByPlaceholderText("Número");
     const button = screen.getByRole("button", { name: /Generar/i });
 
-    // 3. Simular escribir el número 5 en el input
     fireEvent.change(input, { target: { value: "5" } });
-
-    // 4. Hacer clic en el botón "Generar"
     fireEvent.click(button);
 
-    // 5. Verificar que aparece el título con "Tabla del 5"
     expect(screen.getByText("Tabla del 5")).toBeInTheDocument();
-
-    // 6. Verificar que se generó el resultado correcto (ejemplo: 5 × 1 = 5)
     expect(screen.getByText("5 × 1 = 5")).toBeInTheDocument();
     expect(screen.getByText("5 × 10 = 50")).toBeInTheDocument();
   });
 
   test("no genera tabla si el input está vacío", () => {
     render(<MultiplicationTable />);
+    fireEvent.click(screen.getByRole("button", { name: /Generar/i }));
+    expect(screen.queryByText(/Tabla del/)).toBeNull();
+  });
+
+  test("actualiza la tabla si se cambia el número", () => {
+    render(<MultiplicationTable />);
+    const input = screen.getByPlaceholderText("Número");
     const button = screen.getByRole("button", { name: /Generar/i });
 
-    // Clic sin haber ingresado número
+    fireEvent.change(input, { target: { value: "3" } });
+    fireEvent.click(button);
+    expect(screen.getByText("Tabla del 3")).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "7" } });
+    fireEvent.click(button);
+    expect(screen.getByText("Tabla del 7")).toBeInTheDocument();
+    expect(screen.getByText("7 × 10 = 70")).toBeInTheDocument();
+  });
+
+  test("maneja correctamente valores no numéricos", () => {
+    render(<MultiplicationTable />);
+    const input = screen.getByPlaceholderText("Número");
+    const button = screen.getByRole("button", { name: /Generar/i });
+
+    fireEvent.change(input, { target: { value: "abc" } });
     fireEvent.click(button);
 
-    // La tabla no debe mostrarse
+    // No debe generar tabla si el valor no es válido
     expect(screen.queryByText(/Tabla del/)).toBeNull();
   });
 });

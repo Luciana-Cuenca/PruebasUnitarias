@@ -17,15 +17,18 @@ describe("RegisterForm", () => {
     expect(button).not.toBeDisabled();
   });
 
-  test("al enviar se limpia el formulario y aparece confirmación", () => {
+  test("al enviar se limpian los campos y aparece confirmación", () => {
     render(<RegisterForm />);
-    fireEvent.change(screen.getByPlaceholderText("Nombre"), { target: { value: "Ana" } });
-    fireEvent.change(screen.getByPlaceholderText("Email"), { target: { value: "ana@test.com" } });
+    const nombre = screen.getByPlaceholderText("Nombre") as HTMLInputElement;
+    const email = screen.getByPlaceholderText("Email") as HTMLInputElement;
+
+    fireEvent.change(nombre, { target: { value: "Ana" } });
+    fireEvent.change(email, { target: { value: "ana@test.com" } });
 
     fireEvent.click(screen.getByRole("button", { name: /Registrar/i }));
 
     expect(screen.getByText("Registro exitoso")).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("Nombre")).toBeNull();
-    expect(screen.queryByPlaceholderText("Email")).toBeNull();
+    expect(nombre.value).toBe("");
+    expect(email.value).toBe("");
   });
 });

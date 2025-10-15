@@ -9,11 +9,9 @@ describe("TodoList Component", () => {
     const input = screen.getByPlaceholderText("Nueva tarea");
     const addButton = screen.getByText("Agregar");
 
-    // Simular agregar tarea
     fireEvent.change(input, { target: { value: "Comprar leche" } });
     fireEvent.click(addButton);
 
-    // Validar que la tarea aparece en la lista
     expect(screen.getByText("Comprar leche")).toBeInTheDocument();
   });
 
@@ -23,15 +21,12 @@ describe("TodoList Component", () => {
     const input = screen.getByPlaceholderText("Nueva tarea");
     const addButton = screen.getByText("Agregar");
 
-    // Agregar tarea
     fireEvent.change(input, { target: { value: "Estudiar React" } });
     fireEvent.click(addButton);
 
-    // Eliminar tarea
     const deleteButton = screen.getByText("Eliminar");
     fireEvent.click(deleteButton);
 
-    // Validar que la tarea desapareció
     expect(screen.queryByText("Estudiar React")).not.toBeInTheDocument();
   });
 
@@ -41,9 +36,7 @@ describe("TodoList Component", () => {
     const addButton = screen.getByText("Agregar");
     fireEvent.click(addButton);
 
-    // Validar que no hay elementos en la lista
-    const listItems = screen.queryAllByRole("listitem");
-    expect(listItems.length).toBe(0);
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
 
   test("agrega varias tareas y elimina una específica", () => {
@@ -52,22 +45,42 @@ describe("TodoList Component", () => {
     const input = screen.getByPlaceholderText("Nueva tarea");
     const addButton = screen.getByText("Agregar");
 
-    // Agregar varias tareas
-    fireEvent.change(input, { target: { value: "Tarea 1" } });
-    fireEvent.click(addButton);
+    const tareas = ["Tarea 1", "Tarea 2", "Tarea 3"];
+    tareas.forEach((tarea) => {
+      fireEvent.change(input, { target: { value: tarea } });
+      fireEvent.click(addButton);
+    });
 
-    fireEvent.change(input, { target: { value: "Tarea 2" } });
-    fireEvent.click(addButton);
-
-    fireEvent.change(input, { target: { value: "Tarea 3" } });
-    fireEvent.click(addButton);
-
-    // Eliminar la segunda tarea
     const deleteButtons = screen.getAllByText("Eliminar");
-    fireEvent.click(deleteButtons[1]); // eliminar "Tarea 2"
+    fireEvent.click(deleteButtons[1]); // Eliminar "Tarea 2"
 
     expect(screen.queryByText("Tarea 2")).not.toBeInTheDocument();
     expect(screen.getByText("Tarea 1")).toBeInTheDocument();
     expect(screen.getByText("Tarea 3")).toBeInTheDocument();
   });
+
+  test("limpia el input después de agregar una tarea", () => {
+    render(<TodoList />);
+
+    const input = screen.getByPlaceholderText("Nueva tarea");
+    const addButton = screen.getByText("Agregar");
+
+    fireEvent.change(input, { target: { value: "Pasear al perro" } });
+    fireEvent.click(addButton);
+
+    expect(input).toHaveValue(""); // se limpia correctamente
+  });
+
+  test("ignora espacios en blanco como tarea vacía", () => {
+    render(<TodoList />);
+
+    const input = screen.getByPlaceholderText("Nueva tarea");
+    const addButton = screen.getByText("Agregar");
+
+    fireEvent.change(input, { target: { value: "   " } });
+    fireEvent.click(addButton);
+
+    expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+  });
 });
+
